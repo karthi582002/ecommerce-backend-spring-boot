@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  ecommerce-db:
+    image: postgres:16
+    container_name: ecommerce-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: ${PDB_USERNAME}
+      POSTGRES_PASSWORD: ${PDB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    env_file:
+      - .env
+
+  app:
+    build: .
+    container_name: ecommerce-app
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      PDB_URL: jdbc:postgresql://ecommerce-db:5432/ecommerce
+      PDB_USERNAME: ${PDB_USERNAME}
+      PDB_PASSWORD: ${PDB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    env_file:
+      - .env
+    depends_on:
+      - ecommerce-db
+
+volumes:
+  pgdata:x
